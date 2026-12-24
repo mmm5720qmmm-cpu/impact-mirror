@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="محمود محمد حسين السيد" />
+  <title>مِرآة الأثر | ImpactMirror v2.7</title>
+  <style>
+    :root {
+      --bg:#070c18; --card:rgba(17,25,48,.88); --muted:#a4b6d8; --text:#f1f6ff;
+      --accent:#22c55e; --accent2:#38bdf8; --accent3:#a78bfa; --border:rgba(148,163,184,.22);
+      --surface:rgba(11,18,36,.9); --out:rgba(9,19,38,.92);
+      --glow1:rgba(56,189,248,.18); --glow2:rgba(167,139,250,.16);
+    }
+    body.theme-silver {
+      --bg:#0e1116; --card:rgba(30,36,44,.9); --muted:#cbd5e1; --text:#f8fafc;
+      --accent:#cbd5e1; --accent2:#94a3b8; --accent3:#e2e8f0; --border:rgba(203,213,225,.26);
+      --surface:rgba(22,27,34,.92); --out:rgba(15,19,24,.94);
+      --glow1:rgba(203,213,225,.16); --glow2:rgba(148,163,184,.14);
+    }
+    body.theme-gold {
+      --bg:#120e06; --card:rgba(38,29,14,.9); --muted:#e6cf9c; --text:#fff8e7;
+      --accent:#f59e0b; --accent2:#fbbf24; --accent3:#d97706; --border:rgba(251,191,36,.28);
+      --surface:rgba(28,21,10,.92); --out:rgba(20,15,7,.95);
+      --glow1:rgba(251,191,36,.18); --glow2:rgba(217,119,6,.16);
+    }
+    body.theme-emerald {
+      --bg:#061310; --card:rgba(11,36,29,.9); --muted:#9cd4c3; --text:#ecfdf5;
+      --accent:#10b981; --accent2:#34d399; --accent3:#14b8a6; --border:rgba(52,211,153,.26);
+      --surface:rgba(8,26,21,.92); --out:rgba(6,20,16,.95);
+      --glow1:rgba(16,185,129,.2); --glow2:rgba(20,184,166,.16);
+    }
+    body.light {
+      --bg:#f2f6fc; --card:rgba(255,255,255,.94); --muted:#475569; --text:#0f172a;
+      --border:rgba(15,23,42,.14); --surface:#f8fafc; --out:#eef3f9;
+    }
+    body.light.theme-silver { --bg:#edf1f5; --accent:#475569; --accent2:#64748b; }
+    body.light.theme-gold { --bg:#fcf8ee; --accent:#b45309; --accent2:#d97706; }
+    body.light.theme-emerald { --bg:#eefaf6; --accent:#047857; --accent2:#059669; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:
+        radial-gradient(900px 420px at 10% -5%, var(--glow1), transparent 60%),
+        radial-gradient(750px 380px at 92% 0%, var(--glow2), transparent 60%),
+        var(--bg);
+      color:var(--text); line-height:1.68; transition:background .25s,color .25s;
+    }
+    .wrap { max-width:1160px; margin:0 auto; padding:18px; }
+    .card {
+      background:var(--card); backdrop-filter:blur(12px);
+      border:1px solid var(--border); border-radius:18px; padding:18px; margin-bottom:14px;
+      box-shadow:0 12px 32px rgba(2,6,23,.18);
+    }
+    body.jury-mode .jury-hide { display:none !important; }
+    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+    label { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+    input, select, textarea, button {
+      width:100%; padding:10px 12px; border-radius:11px;
+      border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:14px;
+    }
+    button {
+      cursor:pointer; font-weight:700;
+      background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#05101a; border:none;
+    }
+    button:hover { filter:brightness(1.06); }
+    button.sec { background:var(--surface); color:var(--text); border:1px solid var(--border); }
+    button.mini { width:auto; padding:6px 10px; font-size:12px; border-radius:8px; text-decoration:none; display:inline-block; }
+    .topbar { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; }
+    .controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .badge {
+      display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px;
+      background:linear-gradient(135deg,var(--glow1),var(--glow2));
+      color:var(--text); font-size:12px; border:1px solid var(--border); font-weight:700;
+    }
+    .nav { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .nav a {
+      text-decoration:none; font-size:12px; font-weight:700; color:var(--muted);
+      padding:6px 12px; border-radius:999px; background:var(--card); border:1px solid var(--border);
+    }
+    .nav a:hover { color:var(--text); border-color:var(--accent2); }
+    .verdict { display:inline-block; padding:5px 12px; border-radius:9px; font-weight:700; font-size:13px; margin-bottom:8px; }
+    .verdict.ok { background:rgba(34,197,94,.16); color:#15803d; border:1px solid rgba(34,197,94,.4); }
+    body:not(.light) .verdict.ok { color:#86efac; }
+    .verdict.mid { background:rgba(245,158,11,.16); color:#b45309; border:1px solid rgba(245,158,11,.4); }
+    body:not(.light) .verdict.mid { color:#fcd34d; }
+    .out { background:var(--out); border:1px solid var(--border); border-radius:13px; padding:13px; white-space:pre-wrap; font-size:13px; }
+    .ai-box {
+      background:linear-gradient(135deg,var(--glow1),var(--glow2));
+      border:1px solid var(--border); border-radius:14px; padding:14px; margin-top:10px;
+    }
+    .sec-lang-bar {
+      display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;
+      background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:10px 14px; margin-bottom:14px;
+    }
+    .small { font-size:12px; color:var(--muted); }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .chip { width:auto; padding:6px 12px; font-size:12px; border-radius:999px; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-top:12px; }
+    .kpi { background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:11px 13px; }
+    .kpi .v { font-size:19px; font-weight:800; color:var(--accent2); }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { border-bottom:1px solid var(--border); padding:8px; text-align:start; vertical-align:middle; }
+    .preview-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:12px; }
+    .shop-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px; }
+    .shop-card img { width:100%; height:118px; object-fit:cover; border-radius:10px; background:var(--out); border:1px solid var(--border); }
+    .links { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .bar-wrap { display:grid; gap:8px; margin-top:10px; }
+    .bar-row { display:grid; grid-template-columns:135px 1fr 56px; gap:8px; align-items:center; font-size:12px; }
+    .bar-bg { height:10px; background:var(--out); border-radius:999px; overflow:hidden; border:1px solid var(--border); }
+    .bar-fill { height:100%; background:linear-gradient(90deg,var(--accent2),var(--accent)); }
+    .check-list { display:grid; gap:6px; margin-top:8px; }
+    .check-item { display:flex; align-items:center; gap:8px; font-size:13px; background:var(--surface); padding:8px 10px; border-radius:10px; border:1px solid var(--border); }
+    .check-item input { width:auto; }
+    details { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
+    summary { cursor:pointer; font-weight:700; }
+    @media print {
+      body { background:#fff; color:#111; }
+      .card, .sec-lang-bar { background:#fff; border-color:#ccc; box-shadow:none; backdrop-filter:none; }
+      button, #fileInput, .nav, .no-print { display:none !important; }
+      .out, .ai-box, details, .kpi { background:#f8fafc; color:#111; border-color:#cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card topbar">
+    <div>
+      <h1 id="t_title" style="margin:0;font-size:23px;">مِرآة الأثر — ImpactMirror</h1>
+      <div class="small" id="t_author">إعداد وتصميم: <strong>محمود محمد حسين السيد</strong> • مدرسة الشهيد محمد لطفي العشري الثانوية — إدارة بيلا التعليمية • جائزة الدولة للمبدع الصغير</div>
+    </div>
+    <div class="controls">
+      <span class="badge" id="t_badge">إصدار 2.7 • 4 Languages + Themes</span>
+      <select id="primaryLang" style="width:auto;" aria-label="Language">
+        <option value="ar" selected>العربية (AR)</option>
+        <option value="en-US">English (US)</option>
+        <option value="es">Español (ES)</option>
+        <option value="ru">Русский (RU)</option>
+      </select>
+      <select id="colorTheme" style="width:auto;" aria-label="Color Theme">
+        <option value="blue" selected>أزرق / Blue</option>
+        <option value="silver">فضي / Silver</option>
+        <option value="gold">ذهبي / Gold</option>
+        <option value="emerald">زمردي / Emerald</option>
+      </select>
+      <button class="sec" id="juryBtn" style="width:auto;">وضع التحكيم</button>
+      <button class="sec" id="themeBtn" style="width:auto;">فاتح / داكن</button>
+      <button class="sec" id="printBtn" style="width:auto;">طباعة / PDF</button>
+    </div>
+  </div>
+
+  <div class="sec-lang-bar">
+    <div>
+      <span class="badge" id="secLangBadge">AR</span>
+      <span id="secLangPreview" style="margin-inline-start:8px;font-size:13px;"></span>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;" class="no-print">
+      <button class="sec mini" type="button" id="speakSecBtn">نطق</button>
+      <button class="sec mini" type="button" id="copySecBtn">نسخ</button>
+    </div>
+  </div>
+
+  <div class="nav no-print">
+    <a href="#sec-prof" id="nav0">0. الملف المحلي</a>
+    <a href="#sec-calc" id="nav1">1. الحاسبة والذكاء المحلي</a>
+    <a href="#sec-market" id="nav2">2. رادار السوق والصور</a>
+    <a href="#sec-guard" id="nav3">3. الانضباط والميزانية</a>
+    <a href="#sec-sim" id="nav4">4. محاكي التحويلات</a>
+    <a href="#sec-hist" id="nav5">5. السجل</a>
+    <a href="#sec-faq" id="nav6">6. الأسئلة الشائعة</a>
+  </div>
+
+  <div class="card jury-hide" id="sec-prof">
+    <h2 id="t_prof" style="margin-top:0;">0) ملف تعريفي محلي اختياري</h2>
+    <p class="small" id="t_prof_note">يُحفظ محلياً في المتصفح فقط (localStorage) بدون بيانات حساسة.</p>
+    <div class="row">
+      <div><label id="l_profName">الاسم المستعار</label><input id="profName" placeholder="زائر 1" /></div>
+      <div><label id="l_profGroup">الفئة</label><select id="profGroup"><option value="12-18">12–18</option><option value="18+">18+</option><option value="family">Family</option></select></div>
+      <div><label id="l_profGoal">هدف الادخار</label><input id="profGoal" placeholder="جهاز دراسة / طوارئ" /></div>
+      <div style="display:flex;align-items:end;gap:8px;" class="no-print">
+        <button class="sec" id="saveProfBtn">حفظ</button>
+        <button class="sec" id="clearProfBtn">حذف</button>
+      </div>
+    </div>
+    <div id="profStatus" class="small" style="margin-top:6px;"></div>
+  </div>
+
+  <div class="card" id="sec-calc">
+    <h2 id="t_calc" style="margin-top:0;">1) حاسبة التكلفة الحقيقية + مستشار ذكاء اصطناعي محلي</h2>
+    <div class="chips no-print">
+      <button class="sec chip" type="button" data-preset="console" id="preConsole">مثال: بلايستيشن</button>
+      <button class="sec chip" type="button" data-preset="study" id="preStudy">مثال: لابتوب دراسة</button>
+      <button class="sec chip" type="button" data-preset="sub" id="preSub">مثال: اشتراك أدوات</button>
+    </div>
+    <div class="row">
+      <div><label id="l_decA">القرار / المنتج</label><input id="decA" value="بلايستيشن" /></div>
+      <div><label id="l_cur">العملة (الافتراضي: مصر)</label><select id="currency"></select></div>
+      <div><label id="l_priceA">السعر</label><input id="priceA" type="number" step="any" value="1500" /></div>
+      <div><label id="l_rateA">متوسط العائد/المصروف في الساعة</label><input id="rateA" type="number" step="any" value="75" /></div>
+      <div><label id="l_needA">الحاجة (1-5)</label><select id="needA"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
+      <div><label id="l_freqA">التكرار (1-5)</label><select id="freqA"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
+      <div><label id="l_altA">البدائل (1-5)</label><select id="altA"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
+      <div><label id="l_commitA">الالتزام (1-5)</label><select id="commitA"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
+      <div><label id="l_days">مدة الاختبار</label><select id="planDays"><option value="30" selected>30d</option><option value="7">7d</option></select></div>
+    </div>
+    <div class="row jury-hide" style="margin-top:12px;">
+      <div><label id="l_decB">خيار مقارنة B</label><input id="decB" value="تأجيل وادخار" /></div>
+      <div><label id="l_priceB">سعر B</label><input id="priceB" type="number" step="any" value="0" /></div>
+      <div><label id="l_inc">الدخل الشهري</label><input id="incomeM" type="number" step="any" value="10000" /></div>
+      <div><label id="l_fix">الالتزامات الشهرية</label><input id="fixedM" type="number" step="any" value="5000" /></div>
+    </div>
+    <div class="row jury-hide" style="margin-top:12px;">
+      <div><label id="l_instM">أشهر التقسيط</label><input id="instMonths" type="number" min="1" max="60" value="6" /></div>
+      <div><label id="l_instApr">زيادة سنوية %</label><input id="instApr" type="number" step="any" value="0" /></div>
+      <div><label id="l_opp">تضخم/عائد سنوي %</label><input id="oppRate" type="number" step="any" value="8" /></div>
+      <div><label><span id="l_whatIf">«ماذا لو» %:</span> <span id="whatIfVal">0%</span></label><input id="whatIfRange" type="range" min="-40" max="40" value="0" /></div>
+    </div>
+    <div style="margin-top:10px;"><label id="l_note">ملاحظة</label><input id="decNote" placeholder="..." /></div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="small" id="k_score_l">الملاءمة</div><div class="v" id="kpiScore">—</div></div>
+      <div class="kpi"><div class="small" id="k_hours_l">ساعات العمل</div><div class="v" id="kpiHours">—</div></div>
+      <div class="kpi"><div class="small" id="k_eta_l">مدة الادخار</div><div class="v" id="kpiEta">—</div></div>
+      <div class="kpi"><div class="small" id="k_weekly_l">ادخار أسبوعي</div><div class="v" id="kpiWeekly">—</div></div>
+    </div>
+
+    <div class="row no-print" style="margin-top:12px;">
+      <button id="analyzeBtn">حلّل وقارن A vs B</button>
+      <button class="sec" id="copySnapBtn">نسخ ملخص التحكيم</button>
+    </div>
+    <div style="margin-top:12px;">
+      <span id="verdictBadge" class="verdict mid">—</span>
+      <div class="out" id="resultBox"></div>
+      <div class="ai-box" id="aiCoachBox"></div>
+      <div class="out jury-hide" id="prosConsBox" style="margin-top:8px;"></div>
+      <div class="bar-wrap jury-hide" id="barsBox"></div>
+      <div class="jury-hide" style="margin-top:12px;overflow:auto;">
+        <svg id="abChart" viewBox="0 0 520 120" style="width:100%;max-width:560px;background:var(--out);border:1px solid var(--border);border-radius:12px;padding:8px;"></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="sec-market">
+    <h2 id="t_market" style="margin-top:0;">2) رادار السوق والمنتجات والصور</h2>
+    <p class="small" id="t_market_note">الأسعار والتحويلات استرشادية؛ روابط الشراء تفتح المتاجر المباشرة.</p>
+    <div class="row">
+      <div>
+        <label id="l_cat">منتج استرشادي</label>
+        <select id="catalogSel">
+          <option value="">—</option>
+          <option value="laptop study|24000">Laptop Study (≈ 24,000 EGP)</option>
+          <option value="laptop developer|48000">Laptop Dev (≈ 48,000 EGP)</option>
+          <option value="smartphone|9500">Smartphone (≈ 9,500 EGP)</option>
+          <option value="playstation console|26000">Console (≈ 26,000 EGP)</option>
+          <option value="headphones|1800">Headset (≈ 1,800 EGP)</option>
+        </select>
+      </div>
+      <div>
+        <label id="l_duty">شحن/جمارك تقديري %</label>
+        <input id="dutyPct" type="number" min="0" max="100" value="15" />
+      </div>
+      <div style="display:flex;align-items:end;gap:8px;" class="no-print">
+        <button class="sec" type="button" id="searchImgBtn">بحث صور المنتج</button>
+      </div>
+    </div>
+
+    <div class="preview-grid" id="previewCards"></div>
+
+    <div style="overflow:auto;margin-top:12px;">
+      <table>
+        <thead>
+          <tr>
+            <th id="th_mkt">السوق</th>
+            <th id="th_cur">العملة</th>
+            <th id="th_conv">تحويل استرشادي</th>
+            <th id="th_land">بعد الشحن/الجمارك</th>
+            <th class="no-print" id="th_srch">روابط شراء وبحث</th>
+          </tr>
+        </thead>
+        <tbody id="marketTableBody"></tbody>
+      </table>
+    </div>
+    <div class="out" id="marketBox" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="card jury-hide" id="sec-guard">
+    <h2 id="t_guard" style="margin-top:0;">3) فحص الاندفاع + قاعدة 50/30/20 + خطة 30 يوم</h2>
+    <div class="row">
+      <div>
+        <div class="check-list">
+          <label class="check-item"><input type="checkbox" id="cWait" /> <span id="t_cWait">انتظرت 24–72 ساعة</span></label>
+          <label class="check-item"><input type="checkbox" id="cFree" /> <span id="t_cFree">تحققت من بديل أقل تكلفة</span></label>
+          <label class="check-item"><input type="checkbox" id="cStudy" /> <span id="t_cStudy">لا يضر بالدراسة أو الالتزامات</span></label>
+          <label class="check-item"><input type="checkbox" id="cExit" /> <span id="t_cExit">حددت شرط إيقاف واضح</span></label>
+        </div>
+      </div>
+      <div>
+        <div class="out" id="budgetBox"></div>
+        <div class="check-list" style="margin-top:8px;">
+          <label class="check-item"><input type="checkbox" id="p1" /> <span id="t_p1">اليوم 1–7: تجربة بأقل التزام</span></label>
+          <label class="check-item"><input type="checkbox" id="p2" /> <span id="t_p2">اليوم 8–20: مقارنة الأثر</span></label>
+          <label class="check-item"><input type="checkbox" id="p3" /> <span id="t_p3">اليوم 21–30: قرار نهائي</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card jury-hide" id="sec-sim">
+    <h2 id="t_sim" style="margin-top:0;">4) محاكي تحويلات تجريبي</h2>
+    <div class="row">
+      <div>
+        <label id="l_rail">القناة</label>
+        <select id="rail"><option value="paypal">PayPal</option><option value="wallet">Wallet</option><option value="bank">Bank / SWIFT</option></select>
+      </div>
+      <div><label id="l_txAmt">المبلغ</label><input id="txAmount" type="number" step="any" value="1500" /></div>
+      <div><label id="l_txRec">مستلم تجريبي</label><input id="txRecipient" value="demo@example.com" /></div>
+      <div style="display:flex;align-items:end;"><button class="sec" id="simTxBtn">احسب المحاكاة</button></div>
+    </div>
+    <div class="out" id="txResult" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="card jury-hide" id="sec-hist">
+    <h2 id="t_hist" style="margin-top:0;">5) السجل المحلي (JSON / CSV)</h2>
+    <div class="row no-print" style="margin-bottom:10px;">
+      <button class="sec" id="expJsonBtn">تصدير JSON</button>
+      <button class="sec" id="expCsvBtn">تصدير CSV</button>
+      <button class="sec" id="impBtn">استيراد JSON</button>
+      <button class="sec" id="clearBtn">مسح السجل</button>
+    </div>
+    <input type="file" id="fileInput" accept=".json" style="display:none;" />
+    <div id="statusMsg" class="small" style="margin-bottom:8px;"></div>
+    <div style="overflow:auto;">
+      <table>
+        <thead><tr><th id="h_dec">القرار</th><th id="h_cur">العملة</th><th id="h_scr">التقييم</th><th id="h_day">المدة</th><th id="h_note">ملاحظة</th></tr></thead>
+        <tbody id="histBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card jury-hide" id="sec-faq">
+    <h2 id="t_faq" style="margin-top:0;">6) الأسئلة الشائعة (FAQ)</h2>
+    <details open><summary id="q1">هل البيانات تُرسل لخادم خارجي؟</summary><p class="small" id="a1">لا، كل البيانات محلية في localStorage.</p></details>
+    <details><summary id="q2">هل التحويل عبر PayPal حقيقي؟</summary><p class="small" id="a2">لا، محاكاة تعليمية فقط.</p></details>
+    <details><summary id="q3">ما اللغات المدعومة؟</summary><p class="small" id="a3">العربية والإنجليزية (US) والإسبانية (ES) والروسية (RU) للموقع كله.</p></details>
+  </div>
+</div>
+
+<script>
+const CURRENCIES = [
+  { code:'EGP', ar:'الجنيه المصري', en:'Egyptian Pound', es:'Libra egipcia', ru:'Египетский фунт', perEgp:1 },
+  { code:'USD', ar:'الدولار الأمريكي', en:'US Dollar', es:'Dólar estadounidense', ru:'Доллар США', perEgp:0.020 },
+  { code:'CNY', ar:'اليوان الصيني', en:'Chinese Yuan', es:'Yuan chino', ru:'Китайский юань', perEgp:0.145 },
+  { code:'EUR', ar:'اليورو', en:'Euro', es:'Euro', ru:'Евро', perEgp:0.0185 },
+  { code:'SAR', ar:'الريال السعودي', en:'Saudi Riyal', es:'Riyal saudí', ru:'Саудовский риял', perEgp:0.075 },
+  { code:'AED', ar:'الدرهم الإماراتي', en:'UAE Dirham', es:'Dírham EAU', ru:'Дирхам ОАЭ', perEgp:0.073 },
+  { code:'RUB', ar:'الروبل الروسي', en:'Russian Ruble', es:'Rublo ruso', ru:'Российский рубль', perEgp:1.95 },
+  { code:'GBP', ar:'الجنيه الإسترليني', en:'British Pound', es:'Libra esterlina', ru:'Фунт стерлингов', perEgp:0.0158 }
+];
+
+const MARKETS = [
+  { key:'eg', name:{ar:'مصر','en-US':'Egypt',es:'Egipto',ru:'Египет'}, code:'EGP', local:true,
+    links:q=>[{l:'Amazon.eg',u:`https://www.amazon.eg/s?k=${q}`},{l:'Noon EG',u:`https://www.noon.com/egypt-ar/search/?q=${q}`}] },
+  { key:'us', name:{ar:'أمريكا (US)','en-US':'USA (US)',es:'EE. UU. (US)',ru:'США (US)'}, code:'USD', local:false,
+    links:q=>[{l:'Amazon.com',u:`https://www.amazon.com/s?k=${q}`},{l:'Images',u:`https://www.google.com/search?tbm=isch&q=${q}+us`}] },
+  { key:'es', name:{ar:'إسبانيا (ES)','en-US':'Spain (ES)',es:'España (ES)',ru:'Испания (ES)'}, code:'EUR', local:false,
+    links:q=>[{l:'Amazon.es',u:`https://www.amazon.es/s?k=${q}`},{l:'Images',u:`https://www.google.com/search?tbm=isch&q=${q}+spain`}] },
+  { key:'cn', name:{ar:'الصين (CN)','en-US':'China (CN)',es:'China (CN)',ru:'Китай (CN)'}, code:'CNY', local:false,
+    links:q=>[{l:'Search CN',u:`https://www.google.com/search?q=${q}+china+price&gl=cn`},{l:'Images',u:`https://www.google.com/search?tbm=isch&q=${q}+china`}] },
+  { key:'de', name:{ar:'ألمانيا (DE)','en-US':'Germany (DE)',es:'Alemania (DE)',ru:'Германия (DE)'}, code:'EUR', local:false,
+    links:q=>[{l:'Amazon.de',u:`https://www.amazon.de/s?k=${q}`},{l:'Images',u:`https://www.google.com/search?tbm=isch&q=${q}+germany`}] }
+];
+
+const I18N = {
+  ar: {
+    dir:'rtl', htmlLang:'ar', tts:'ar-EG', badgeLabel:'AR • العربية',
+    title:'مِرآة الأثر — ImpactMirror',
+    author:'إعداد وتصميم: <strong>محمود محمد حسين السيد</strong> • مدرسة الشهيد محمد لطفي العشري الثانوية — إدارة بيلا التعليمية • جائزة الدولة للمبدع الصغير',
+    badge:'إصدار 2.7 • 4 لغات + ألوان', jury:'وضع التحكيم', theme:'فاتح / داكن', print:'طباعة / PDF',
+    nav:['0. الملف المحلي','1. الحاسبة والذكاء المحلي','2. رادار السوق والصور','3. الانضباط والميزانية','4. محاكي التحويلات','5. السجل','6. الأسئلة الشائعة'],
+    prof:'0) ملف تعريفي محلي اختياري', profNote:'يُحفظ محلياً في المتصفح فقط (localStorage) بدون بيانات حساسة.',
+    l_profName:'الاسم المستعار', l_profGroup:'الفئة', l_profGoal:'هدف الادخار', save:'حفظ', del:'حذف',
+    calc:'1) حاسبة التكلفة الحقيقية + مستشار ذكاء اصطناعي محلي',
+    pre:['مثال: بلايستيشن','مثال: لابتوب دراسة','مثال: اشتراك أدوات'],
+    labels:{ l_decA:'القرار / المنتج', l_cur:'العملة (الافتراضي: مصر)', l_priceA:'السعر', l_rateA:'متوسط العائد/المصروف في الساعة',
+      l_needA:'الحاجة (1-5)', l_freqA:'التكرار (1-5)', l_altA:'البدائل (1-5)', l_commitA:'الالتزام (1-5)', l_days:'مدة الاختبار',
+      l_decB:'خيار مقارنة B', l_priceB:'سعر B', l_inc:'الدخل الشهري', l_fix:'الالتزامات الشهرية',
+      l_instM:'أشهر التقسيط', l_instApr:'زيادة سنوية %', l_opp:'تضخم/عائد سنوي %', l_whatIf:'«ماذا لو» %:', l_note:'ملاحظة',
+      l_cat:'منتج استرشادي', l_duty:'شحن/جمارك تقديري %', l_rail:'القناة', l_txAmt:'المبلغ', l_txRec:'مستلم تجريبي' },
+    market:'2) رادار السوق والمنتجات والصور (مصر + الأسواق المرجعية)', marketNote:'الأسعار والتحويلات استرشادية؛ روابط الشراء تفتح المتاجر المباشرة.',
+    guard:'3) فحص الاندفاع + قاعدة 50/30/20 + خطة 30 يوم',
+    checks:['انتظرت 24–72 ساعة','تحققت من بديل أقل تكلفة','لا يضر بالدراسة أو الالتزامات','حددت شرط إيقاف واضح','اليوم 1–7: تجربة بأقل التزام','اليوم 8–20: مقارنة الأثر','اليوم 21–30: قرار نهائي'],
+    sim:'4) محاكي تحويلات تجريبي (PayPal / محافظ / بنوك)', hist:'5) السجل المحلي (JSON / CSV)', faq:'6) الأسئلة الشائعة (FAQ)',
+    histBtns:['تصدير JSON','تصدير CSV','استيراد JSON','مسح السجل'],
+    analyze:'حلّل وقارن A vs B', copySnap:'نسخ ملخص التحكيم', simBtn:'احسب المحاكاة', searchImg:'بحث صور المنتج',
+    speak:'نطق', copy:'نسخ', kpi:['الملاءمة','ساعات العمل','مدة الادخار','ادخار أسبوعي'],
+    ok:'التوصية: مناسب للتجربة المنضبطة', mid:'التوصية: راجع أو أجّل وقارن البدائل',
+    th:['السوق','العملة','تحويل استرشادي','بعد الشحن/الجمارك','روابط شراء وبحث'],
+    h:['القرار','العملة','التقييم','المدة','ملاحظة'],
+    bars:['الحاجة','التكرار','قلة البدائل','الانضباط','الملاءمة'],
+    preview:(d,p,c)=>`مراجعة سريعة: ${d} (${p} ${c}) — قارن قبل الشراء.`,
+    res:(d,p,c,h,b,diff,r,m,mi,o)=>`• القرار: ${d} (${p} ${c} ≈ ${h} ساعة عمل)\n• الفرق عن "${b}": ${diff} ${c} | الضغط على الفائض: ${r}%\n• التقسيط (${m} شهر): ${mi} ${c}/شهر | الفرصة البديلة (3س): ${o} ${c}`,
+    ai:(r,days)=>`✨ مستشار الذكاء المحلي: ${r>45?'الضغط على الفائض مرتفع؛ فكّر في التأجيل أو خفض السعر 15%.':'النسبة مقبولة؛ التزم بشرط الإيقاف خلال '+days+' يوم.'}`,
+    pc:(okS,okG)=>`نقاط القوة: ${okS?'جيدة':'مراجعة'} • المخاطر: ${okG?'مضبوطة':'أكمل الفحص'}`,
+    bgt:(i,s,c)=>`• 50/30/20: ${(i*.5).toFixed(0)} / ${(i*.3).toFixed(0)} / ${(i*.2).toFixed(0)} ${c}\n• الفائض: ${s} ${c}`,
+    mkt:(d,diff)=>`• مقارنة استرشادية: مصر مقابل أمريكا، إسبانيا، الصين، ألمانيا.\n• التقدير بعد الشحن/الجمارك (${d}%): فرق ${diff}% فوق السعر الأساسي.`,
+    tx:(r,rec,f,n,c)=>`• ${r} (${rec}) — رسوم: ${f} | صافي: ${n} ${c} (محاكاة)`,
+    copied:'تم النسخ.', cleared:'تم المسح.', imported:'تم الاستيراد.', invalid:'ملف غير صالح.',
+    q:['هل البيانات تُرسل لخادم خارجي؟','لا، كل البيانات محلية في localStorage.','هل التحويل عبر PayPal حقيقي؟','لا، محاكاة تعليمية فقط.','ما اللغات المدعومة؟','العربية والإنجليزية (US) والإسبانية (ES) والروسية (RU) على الموقع كله.'],
+    themes:{blue:'أزرق',silver:'فضي',gold:'ذهبي',emerald:'زمردي'}
+  },
+  'en-US': {
+    dir:'ltr', htmlLang:'en-US', tts:'en-US', badgeLabel:'US • English',
+    title:'ImpactMirror — Decision Advisor',
+    author:'By: <strong>Mahmoud Mohamed Hussein El-Sayed</strong> • Bialla Edu. Admin. • Young Creator State Award',
+    badge:'v2.7 • 4 Langs + Themes', jury:'Jury Mode', theme:'Light / Dark', print:'Print / PDF',
+    nav:['0. Profile','1. Calculator & AI','2. Market Radar','3. Discipline','4. Transfers Sim','5. History','6. FAQ'],
+    prof:'0) Optional Local Profile', profNote:'Stored locally in your browser (localStorage) only.',
+    l_profName:'Display Name', l_profGroup:'Group', l_profGoal:'Savings Goal', save:'Save', del:'Delete',
+    calc:'1) Real Cost Calculator + Local AI Coach',
+    pre:['Preset: Console','Preset: Study Laptop','Preset: Dev Tools'],
+    labels:{ l_decA:'Decision / Product', l_cur:'Currency (Default: EGP)', l_priceA:'Price', l_rateA:'Avg hourly value/income',
+      l_needA:'Need (1-5)', l_freqA:'Frequency (1-5)', l_altA:'Alternatives (1-5)', l_commitA:'Commitment (1-5)', l_days:'Trial days',
+      l_decB:'Option B', l_priceB:'Price B', l_inc:'Monthly income', l_fix:'Monthly bills',
+      l_instM:'Installment months', l_instApr:'Annual APR %', l_opp:'Opp. return/yr %', l_whatIf:'What-if %:', l_note:'Note',
+      l_cat:'Reference product', l_duty:'Est. shipping/duty %', l_rail:'Channel', l_txAmt:'Amount', l_txRec:'Demo recipient' },
+    market:'2) Market, Product & Image Radar (Egypt + Global)', marketNote:'Prices are indicative; store buttons open live shopping pages.',
+    guard:'3) Impulse Check + 50/30/20 + 30-Day Plan',
+    checks:['Waited 24–72 hours','Checked cheaper alternative','Safe for study & bills','Clear exit condition','Day 1–7: Low-risk test','Day 8–20: Measure impact','Day 21–30: Final decision'],
+    sim:'4) Simulated Transfers (PayPal / Wallets / Banks)', hist:'5) Local History (JSON / CSV)', faq:'6) FAQ',
+    histBtns:['Export JSON','Export CSV','Import JSON','Clear History'],
+    analyze:'Analyze & Compare A vs B', copySnap:'Copy Jury Summary', simBtn:'Simulate Transfer', searchImg:'Search Images',
+    speak:'Speak', copy:'Copy', kpi:['Fit Score','Work Hours','Save ETA','Weekly Save'],
+    ok:'Verdict: Fit for disciplined trial', mid:'Verdict: Review, defer, or compare',
+    th:['Market','Currency','Indicative Conv.','After Duty/Ship','Buy & Search Links'],
+    h:['Decision','Currency','Score','Days','Note'],
+    bars:['Need','Frequency','Low Alts','Guard','Fit Score'],
+    preview:(d,p,c)=>`Quick check: ${d} (${p} ${c}) — compare before buying.`,
+    res:(d,p,c,h,b,diff,r,m,mi,o)=>`• Decision: ${d} (${p} ${c} ≈ ${h}h)\n• Delta vs "${b}": ${diff} ${c} | Surplus ratio: ${r}%\n• Installments (${m}m): ${mi} ${c}/m | Opp. (3y): ${o} ${c}`,
+    ai:(r,days)=>`✨ Local AI Coach: ${r>45?'High surplus pressure; consider deferring or targeting -15%.':'Balanced fit; keep exit rule for '+days+' days.'}`,
+    pc:(okS,okG)=>`Strengths: ${okS?'Good':'Review'} • Risks: ${okG?'Managed':'Check guardrails'}`,
+    bgt:(i,s,c)=>`• 50/30/20: ${(i*.5).toFixed(0)} / ${(i*.3).toFixed(0)} / ${(i*.2).toFixed(0)} ${c}\n• Surplus: ${s} ${c}`,
+    mkt:(d,diff)=>`• Indicative comparison: Egypt vs US, Spain, China, Germany.\n• Landed estimate (${d}%): ${diff}% delta over base price.`,
+    tx:(r,rec,f,n,c)=>`• ${r} (${rec}) — fee: ${f} | net: ${n} ${c} (sim)`,
+    copied:'Copied.', cleared:'Cleared.', imported:'Imported.', invalid:'Invalid JSON.',
+    q:['Is data sent externally?','No, all data stays locally in localStorage.','Is PayPal real?','No, educational simulation only.','Supported languages?','Arabic, US English, Spanish, and Russian across the entire site.'],
+    themes:{blue:'Blue',silver:'Silver',gold:'Gold',emerald:'Emerald'}
+  },
+  es: {
+    dir:'ltr', htmlLang:'es', tts:'es-ES', badgeLabel:'ES • Español',
+    title:'ImpactMirror — Asesor de Decisiones',
+    author:'Por: <strong>Mahmoud Mohamed Hussein El-Sayed</strong> • Admin. Edu. Bialla • Premio Estatal Jóvenes Creadores',
+    badge:'v2.7 • 4 Idiomas + Temas', jury:'Modo Jurado', theme:'Claro / Oscuro', print:'Imprimir / PDF',
+    nav:['0. Perfil','1. Calculadora e IA','2. Radar Mercado','3. Disciplina','4. Simulador','5. Historial','6. FAQ'],
+    prof:'0) Perfil local opcional', profNote:'Se guarda solo en tu navegador (localStorage).',
+    l_profName:'Alias', l_profGroup:'Grupo', l_profGoal:'Meta de ahorro', save:'Guardar', del:'Eliminar',
+    calc:'1) Calculadora de Costo Real + Asesor IA Local',
+    pre:['Ej.: Consola','Ej.: Laptop estudio','Ej.: Herramientas'],
+    labels:{ l_decA:'Decisión / Producto', l_cur:'Moneda (EGP por defecto)', l_priceA:'Precio', l_rateA:'Valor/ingreso por hora',
+      l_needA:'Necesidad (1-5)', l_freqA:'Frecuencia (1-5)', l_altA:'Alternativas (1-5)', l_commitA:'Compromiso (1-5)', l_days:'Días prueba',
+      l_decB:'Opción B', l_priceB:'Precio B', l_inc:'Ingreso mensual', l_fix:'Gastos fijos',
+      l_instM:'Meses cuota', l_instApr:'Interés anual %', l_opp:'Costo oport. %', l_whatIf:'¿Qué pasa si %:', l_note:'Nota',
+      l_cat:'Producto ref.', l_duty:'Envío/aduana %', l_rail:'Canal', l_txAmt:'Monto', l_txRec:'Destinatario demo' },
+    market:'2) Radar de Mercado, Productos e Imágenes', marketNote:'Precios indicativos; los botones abren tiendas reales.',
+    guard:'3) Control de Impulso + 50/30/20 + Plan 30 días',
+    checks:['Esperé 24–72 horas','Revisé opción más barata','No afecta estudios/gastos','Regla de salida clara','Día 1–7: Prueba mínima','Día 8–20: Medir impacto','Día 21–30: Decisión final'],
+    sim:'4) Simulador de Transferencias (PayPal / Bancos)', hist:'5) Historial Local (JSON / CSV)', faq:'6) Preguntas Frecuentes',
+    histBtns:['Exportar JSON','Exportar CSV','Importar JSON','Borrar'],
+    analyze:'Analizar y Comparar', copySnap:'Copiar resumen', simBtn:'Simular envío', searchImg:'Buscar imágenes',
+    speak:'Escuchar', copy:'Copiar', kpi:['Ajuste','Horas','Meta ahorro','Ahorro semanal'],
+    ok:'Veredicto: Apto para prueba controlada', mid:'Veredicto: Revisar, posponer o comparar',
+    th:['Mercado','Moneda','Conv. estimada','Con envío/aduana','Enlaces de compra'],
+    h:['Decisión','Moneda','Puntaje','Días','Nota'],
+    bars:['Necesidad','Frecuencia','Pocas alt.','Control','Ajuste'],
+    preview:(d,p,c)=>`Revisión: ${d} (${p} ${c}) — compara antes de comprar.`,
+    res:(d,p,c,h,b,diff,r,m,mi,o)=>`• Decisión: ${d} (${p} ${c} ≈ ${h}h)\n• Dif. vs "${b}": ${diff} ${c} | Presión: ${r}%\n• Cuotas (${m}m): ${mi} ${c}/m | Oport. (3a): ${o} ${c}`,
+    ai:(r,days)=>`✨ IA Local: ${r>45?'Alta presión en el excedente; considera posponer o bajar 15%.':'Equilibrio aceptable; mantén el control por '+days+' días.'}`,
+    pc:(okS,okG)=>`Fortalezas: ${okS?'Buenas':'Revisar'} • Riesgos: ${okG?'Controlados':'Revisar filtros'}`,
+    bgt:(i,s,c)=>`• 50/30/20: ${(i*.5).toFixed(0)} / ${(i*.3).toFixed(0)} / ${(i*.2).toFixed(0)} ${c}\n• Excedente: ${s} ${c}`,
+    mkt:(d,diff)=>`• Comparación indicativa: Egipto vs EE.UU., España, China, Alemania.\n• Con envío/aduana (${d}%): +${diff}% sobre el precio base.`,
+    tx:(r,rec,f,n,c)=>`• ${r} (${rec}) — comisión: ${f} | neto: ${n} ${c} (sim)`,
+    copied:'Copiado.', cleared:'Borrado.', imported:'Importado.', invalid:'JSON inválido.',
+    q:['¿Se envían datos afuera?','No, todo queda en localStorage.','¿Es PayPal real?','No, es simulación educativa.','¿Idiomas soportados?','Árabe, inglés (US), español (ES) y ruso (RU) en todo el sitio.'],
+    themes:{blue:'Azul',silver:'Plata',gold:'Dorado',emerald:'Esmeralda'}
+  },
+  ru: {
+    dir:'ltr', htmlLang:'ru', tts:'ru-RU', badgeLabel:'RU • Русский',
+    title:'ImpactMirror — Советник решений',
+    author:'Автор: <strong>Махмуд Мухаммед Хуссейн Эль-Сайед</strong> • Упр. обр. Биалла',
+    badge:'v2.7 • 4 языка + темы', jury:'Режим жюри', theme:'Светлая / Тёмная', print:'Печать / PDF',
+    nav:['0. Профиль','1. Калькулятор и ИИ','2. Радар рынка','3. Дисциплина','4. Симулятор','5. История','6. FAQ'],
+    prof:'0) Локальный профиль', profNote:'Хранится только в вашем браузере (localStorage).',
+    l_profName:'Имя', l_profGroup:'Группа', l_profGoal:'Цель накоплений', save:'Сохранить', del:'Удалить',
+    calc:'1) Калькулятор реальной цены + локальный ИИ',
+    pre:['Пример: Консоль','Пример: Ноутбук','Пример: Подписка'],
+    labels:{ l_decA:'Решение / Товар', l_cur:'Валюта (по умолч.: EGP)', l_priceA:'Цена', l_rateA:'Доход в час',
+      l_needA:'Нужность (1-5)', l_freqA:'Частота (1-5)', l_altA:'Альтернативы (1-5)', l_commitA:'Обязательство (1-5)', l_days:'Дни теста',
+      l_decB:'Вариант B', l_priceB:'Цена B', l_inc:'Доход в месяц', l_fix:'Обяз. расходы',
+      l_instM:'Месяцы рассрочки', l_instApr:'Ставка годовых %', l_opp:'Инфляция/доход %', l_whatIf:'«Что если» %:', l_note:'Заметка',
+      l_cat:'Пример товара', l_duty:'Доставка/пошлина %', l_rail:'Канал', l_txAmt:'Сумма', l_txRec:'Тест. получатель' },
+    market:'2) Радар рынков, товаров и фото', marketNote:'Цены ориентировочные; кнопки открывают реальные магазины.',
+    guard:'3) Проверка импульса + 50/30/20 + план 30 дней',
+    checks:['Подождал 24–72 часа','Проверил аналог дешевле','Не вредит учёбе и бюджету','Есть условие остановки','Дни 1–7: Мин. риск','Дни 8–20: Оценка пользы','Дни 21–30: Итог'],
+    sim:'4) Симулятор переводов (PayPal / Банк)', hist:'5) Локальная история (JSON / CSV)', faq:'6) Частые вопросы',
+    histBtns:['Экспорт JSON','Экспорт CSV','Импорт JSON','Очистить'],
+    analyze:'Анализ и сравнение A vs B', copySnap:'Копировать сводку', simBtn:'Рассчитать', searchImg:'Поиск фото',
+    speak:'Озвучить', copy:'Копировать', kpi:['Оценка','Часы работы','Срок цели','В неделю'],
+    ok:'Итог: Подходит для обдуманного теста', mid:'Итог: Лучше отложить или сравнить',
+    th:['Рынок','Валюта','Ориентир. цена','С пошлиной','Ссылки на покупку'],
+    h:['Решение','Валюта','Оценка','Дни','Заметка'],
+    bars:['Нужность','Частота','Мало альт.','Контроль','Оценка'],
+    preview:(d,p,c)=>`Проверка: ${d} (${p} ${c}) — сравните перед покупкой.`,
+    res:(d,p,c,h,b,diff,r,m,mi,o)=>`• Решение: ${d} (${p} ${c} ≈ ${h} ч.)\n• Разница с "${b}": ${diff} ${c} | Нагрузка: ${r}%\n• Рассрочка (${m} мес.): ${mi} ${c}/мес. | Упущ. (3г): ${o} ${c}`,
+    ai:(r,days)=>`✨ Локальный ИИ: ${r>45?'Высокая нагрузка на бюджет; отложите или снизьте цену на 15%.':'Сбалансированно; держите план '+days+' дн.'}`,
+    pc:(okS,okG)=>`Плюсы: ${okS?'Хорошо':'Проверить'} • Риски: ${okG?'Под контролем':'Проверьте фильтры'}`,
+    bgt:(i,s,c)=>`• 50/30/20: ${(i*.5).toFixed(0)} / ${(i*.3).toFixed(0)} / ${(i*.2).toFixed(0)} ${c}\n• Остаток: ${s} ${c}`,
+    mkt:(d,diff)=>`• Сравнение: Египет против США, Испании, Китая, Германии.\n• С доставкой/пошлиной (${d}%): +${diff}% к базовой цене.`,
+    tx:(r,rec,f,n,c)=>`• ${r} (${rec}) — комиссия: ${f} | итог: ${n} ${c} (тест)`,
+    copied:'Скопировано.', cleared:'Очищено.', imported:'Импортировано.', invalid:'Неверный JSON.',
+    q:['Отправляются ли данные наружу?','Нет, всё хранится в localStorage.','PayPal настоящий?','Нет, это учебная симуляция.','Какие языки есть?','Арабский, английский (US), испанский (ES) и русский (RU) для всего сайта.'],
+    themes:{blue:'Синий',silver:'Серебро',gold:'Золото',emerald:'Изумруд'}
+  }
+};
+
+let lang = 'ar', palette = 'blue';
+const KEY_HIST='impact_mirror_history_v27', KEY_STATE='impact_mirror_state_v27', KEY_PROF='impact_mirror_profile_v27';
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function getRate(code){ return (CURRENCIES.find(c=>c.code===code)||CURRENCIES[0]).perEgp; }
+function curLabel(c){ return lang==='en-US'?c.en:(lang==='es'?c.es:(lang==='ru'?c.ru:c.ar)); }
+function svgThumb(title, subtitle){
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="170"><rect width="100%" height="100%" fill="#0f1b33"/><circle cx="340" cy="30" r="65" fill="#22c55e" opacity="0.16"/><text x="20" y="72" fill="#f1f6ff" font-family="sans-serif" font-size="22" font-weight="700">${escapeHtml(title)}</text><text x="20" y="108" fill="#94a3b8" font-family="sans-serif" font-size="14">${escapeHtml(subtitle)}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function initCurrencies(){
+  const prev=currency.value||'EGP'; currency.innerHTML='';
+  CURRENCIES.forEach(c=>{ const o=document.createElement('option'); o.value=c.code; o.textContent=`${c.code} — ${curLabel(c)}`; currency.appendChild(o); });
+  currency.value=prev;
+}
+function applyPalette(p){
+  palette = ['blue','silver','gold','emerald'].includes(p) ? p : 'blue';
+  document.body.classList.remove('theme-silver','theme-gold','theme-emerald');
+  if(palette !== 'blue') document.body.classList.add('theme-' + palette);
+  colorTheme.value = palette;
+}
+function loadProfile(){
+  try{ const p=JSON.parse(localStorage.getItem(KEY_PROF)||'null'); if(!p)return;
+    profName.value=p.name||''; profGroup.value=p.group||'12-18'; profGoal.value=p.goal||'';
+    profStatus.textContent=p.name?`${p.name}`:'';
+  }catch{}
+}
+function loadState(){
+  try{ const st=JSON.parse(localStorage.getItem(KEY_STATE)||'null'); if(!st)return;
+    ['decA','priceA','rateA','needA','freqA','altA','commitA','planDays','decB','priceB','incomeM','fixedM','instMonths','instApr','oppRate','decNote','rail','txAmount','txRecipient','whatIfRange','dutyPct'].forEach(id=>{ if(st[id]!==undefined) document.getElementById(id).value=st[id]; });
+    if(st.currency) currency.value=st.currency;
+    if(st.lang && I18N[st.lang]){ lang=st.lang; primaryLang.value=lang; }
+    if(st.palette) applyPalette(st.palette);
+    if(st.theme==='light') document.body.classList.add('light');
+    if(st.jury) document.body.classList.add('jury-mode');
+    ['cWait','cFree','cStudy','cExit','p1','p2','p3'].forEach(id=>{ if(st[id]!==undefined) document.getElementById(id).checked=!!st[id]; });
+  }catch{}
+}
+function saveState(){
+  try{ localStorage.setItem(KEY_STATE,JSON.stringify({
+    theme:document.body.classList.contains('light')?'light':'dark', palette,
+    jury:document.body.classList.contains('jury-mode'), lang,
+    decA:decA.value, currency:currency.value, priceA:priceA.value, rateA:rateA.value,
+    needA:needA.value, freqA:freqA.value, altA:altA.value, commitA:commitA.value, planDays:planDays.value,
+    decB:decB.value, priceB:priceB.value, incomeM:incomeM.value, fixedM:fixedM.value, instMonths:instMonths.value,
+    instApr:instApr.value, oppRate:oppRate.value, decNote:decNote.value, rail:rail.value, txAmount:txAmount.value,
+    txRecipient:txRecipient.value, whatIfRange:whatIfRange.value, dutyPct:dutyPct.value,
+    cWait:cWait.checked, cFree:cFree.checked, cStudy:cStudy.checked, cExit:cExit.checked, p1:p1.checked, p2:p2.checked, p3:p3.checked
+  })); }catch{}
+}
+function getHistory(){ try{ return JSON.parse(localStorage.getItem(KEY_HIST)||'[]'); }catch{ return []; } }
+function saveHistory(list){ localStorage.setItem(KEY_HIST,JSON.stringify(list.slice(0,40))); }
+
+function renderBars(need,freq,alt,commit,score){
+  const t=I18N[lang], guard=[cWait.checked,cFree.checked,cStudy.checked,cExit.checked].filter(Boolean).length*25;
+  const rows=[[t.bars[0],need*20],[t.bars[1],freq*20],[t.bars[2],(6-alt)*20],[t.bars[3],guard],[t.bars[4],score]];
+  barsBox.innerHTML=rows.map(([k,v])=>`<div class="bar-row"><span>${k}</span><div class="bar-bg"><div class="bar-fill" style="width:${Math.max(0,Math.min(100,v))}%"></div></div><span>${Math.round(v)}%</span></div>`).join('');
+}
+function renderChart(a,b,code){
+  const max=Math.max(1,a,b), wA=Math.round((a/max)*320), wB=Math.round((b/max)*320);
+  abChart.innerHTML=`<text x="16" y="34" fill="currentColor" font-size="13">A (${a.toFixed(0)} ${code})</text><rect x="145" y="20" width="${wA}" height="20" rx="6" fill="var(--accent)"/><text x="16" y="78" fill="currentColor" font-size="13">B (${b.toFixed(0)} ${code})</text><rect x="145" y="64" width="${wB}" height="20" rx="6" fill="var(--accent2)"/>`;
+}
+function updateMarket(pA, code){
+  const t=I18N[lang], duty=Math.max(0,Number(dutyPct.value)||0), mult=1+duty/100;
+  const eqEgp=pA/getRate(code), qEnc=encodeURIComponent(decA.value||'product');
+  marketTableBody.innerHTML=MARKETS.map(m=>{
+    const val=eqEgp*getRate(m.code), landed=m.local?val:val*mult;
+    const links=m.links(qEnc).map(x=>`<a class="sec mini" href="${x.u}" target="_blank" rel="noopener">${x.l}</a>`).join('');
+    return `<tr><td>${m.name[lang]||m.name.ar}</td><td>${m.code}</td><td>${val.toFixed(2)} ${m.code}</td><td>${landed.toFixed(2)} ${m.code}${m.local?'':' (+'+duty+'%)'}</td><td class="no-print"><div class="links">${links}</div></td></tr>`;
+  }).join('');
+  previewCards.innerHTML=MARKETS.slice(0,3).map(m=>{
+    const val=(m.local?eqEgp:eqEgp*mult)*getRate(m.code), nm=m.name[lang]||m.name.ar;
+    const img=svgThumb(nm, `${decA.value||'Item'} • ~${val.toFixed(0)} ${m.code}`);
+    return `<div class="shop-card"><img src="${img}" alt="${escapeHtml(decA.value)}" /><div style="margin-top:8px;font-weight:700;">${nm}</div><div class="small">${val.toFixed(2)} ${m.code}</div><div class="links">${m.links(qEnc).map(x=>`<a class="sec mini" href="${x.u}" target="_blank" rel="noopener">${x.l}</a>`).join('')}</div></div>`;
+  }).join('');
+  const foreignEgp=eqEgp*mult, diffPct=eqEgp>0?(((foreignEgp-eqEgp)/eqEgp)*100).toFixed(0):0;
+  marketBox.textContent=t.mkt(duty, diffPct);
+}
+
+function analyze(recordHistory=true){
+  const t=I18N[lang], dA=decA.value.trim()||'Option A', code=currency.value||'EGP';
+  const basePrice=Math.max(0,Number(priceA.value)||0), delta=Number(whatIfRange.value)||0;
+  whatIfVal.textContent=`${delta>0?'+':''}${delta}%`;
+  const pA=Math.max(0,basePrice*(1+delta/100)), rA=Math.max(1,Number(rateA.value)||1);
+  const need=Number(needA.value), freq=Number(freqA.value), alt=Number(altA.value), commit=Number(commitA.value);
+  const days=Number(planDays.value), dB=decB.value.trim()||'B', pB=Math.max(0,Number(priceB.value)||0);
+  const inc=Math.max(0,Number(incomeM.value)||0), fix=Math.max(0,Number(fixedM.value)||0);
+  const mCount=Math.max(1,Number(instMonths.value)||1), apr=Math.max(0,Number(instApr.value)||0)/100, oppR=Math.max(0,Number(oppRate.value)||0)/100;
+  const note=decNote.value.trim();
+  saveState();
+
+  const hours=(pA/rA).toFixed(1), score=Math.round(((need*2+freq*1.5+(6-alt)*1.2+(6-commit)*1.3)/30)*100);
+  const surplus=inc-fix, ratio=surplus>0?Math.round((pA/surplus)*100):999, eta=surplus>0?Math.max(1,Math.ceil(pA/surplus)):99;
+  const weekly=(pA/(eta*4.33)).toFixed(0);
+  const guard=[cWait.checked,cFree.checked,cStudy.checked,cExit.checked].filter(Boolean).length;
+
+  kpiScore.textContent=`${score}/100`; kpiHours.textContent=`${hours}h`;
+  kpiEta.textContent=surplus>0?`${eta}m`:'—'; kpiWeekly.textContent=surplus>0?`${weekly} ${code}`:'—';
+
+  const ok=score>=65 && ratio<=45 && guard>=2;
+  verdictBadge.textContent=ok?t.ok:t.mid; verdictBadge.className='verdict '+(ok?'ok':'mid');
+
+  secLangBadge.textContent=t.badgeLabel;
+  secLangPreview.textContent=t.preview(dA,pA.toFixed(0),code);
+
+  const totalInst=pA*(1+apr*(mCount/12)), monthlyInst=(totalInst/mCount).toFixed(2);
+  resultBox.textContent=t.res(dA,pA.toFixed(0),code,hours,dB,(pA-pB).toFixed(2),ratio,mCount,monthlyInst,(pA*Math.pow(1+oppR,3)).toFixed(0));
+  aiCoachBox.textContent=t.ai(ratio,days);
+  prosConsBox.textContent=t.pc(score>=65, guard>=3);
+  budgetBox.textContent=t.bgt(inc,surplus,code);
+
+  updateMarket(pA, code); renderBars(need,freq,alt,commit,score); renderChart(pA,pB,code);
+  if(recordHistory){ const h=getHistory(); h.unshift({dec:dA,code,score,days,note,at:new Date().toISOString()}); saveHistory(h); renderHistory(); }
+}
+function simTx(){
+  const t=I18N[lang], amt=Math.max(0,Number(txAmount.value)||0), r=rail.value, fee=r==='paypal'?(amt*.034+2):r==='wallet'?(amt*.01):25;
+  txResult.textContent=t.tx(r, escapeHtml(txRecipient.value), fee.toFixed(2), Math.max(0,amt-fee).toFixed(2), currency.value);
+  saveState();
+}
+function renderHistory(){
+  const h=getHistory();
+  histBody.innerHTML=h.slice(0,10).map(r=>`<tr><td>${escapeHtml(r.dec)}</td><td>${escapeHtml(r.code)}</td><td>${Number(r.score)||0}/100</td><td>${Number(r.days)||30}d</td><td>${escapeHtml(r.note||'—')}</td></tr>`).join('')||'<tr><td colspan="5" class="small">—</td></tr>';
+}
+function applyLangs(){
+  const t=I18N[lang]||I18N.ar;
+  document.documentElement.lang=t.htmlLang; document.documentElement.dir=t.dir; initCurrencies();
+  t_title.textContent=t.title; t_author.innerHTML=t.author; t_badge.textContent=t.badge;
+  juryBtn.textContent=t.jury; themeBtn.textContent=t.theme; printBtn.textContent=t.print;
+  ['nav0','nav1','nav2','nav3','nav4','nav5','nav6'].forEach((id,i)=>document.getElementById(id).textContent=t.nav[i]);
+  t_prof.textContent=t.prof; t_prof_note.textContent=t.profNote;
+  l_profName.textContent=t.l_profName; l_profGroup.textContent=t.l_profGroup; l_profGoal.textContent=t.l_profGoal;
+  saveProfBtn.textContent=t.save; clearProfBtn.textContent=t.del;
+  t_calc.textContent=t.calc;
+  ['preConsole','preStudy','preSub'].forEach((id,i)=>document.getElementById(id).textContent=t.pre[i]);
+  Object.entries(t.labels).forEach(([id,txt])=>{ const el=document.getElementById(id); if(el) el.textContent=txt; });
+  t_market.textContent=t.market; t_market_note.textContent=t.marketNote;
+  t_guard.textContent=t.guard;
+  ['t_cWait','t_cFree','t_cStudy','t_cExit','t_p1','t_p2','t_p3'].forEach((id,i)=>document.getElementById(id).textContent=t.checks[i]);
+  t_sim.textContent=t.sim; t_hist.textContent=t.hist; t_faq.textContent=t.faq;
+  ['expJsonBtn','expCsvBtn','impBtn','clearBtn'].forEach((id,i)=>document.getElementById(id).textContent=t.histBtns[i]);
+  analyzeBtn.textContent=t.analyze; copySnapBtn.textContent=t.copySnap; simTxBtn.textContent=t.simBtn; searchImgBtn.textContent=t.searchImg;
+  speakSecBtn.textContent=t.speak; copySecBtn.textContent=t.copy;
+  ['k_score_l','k_hours_l','k_eta_l','k_weekly_l'].forEach((id,i)=>document.getElementById(id).textContent=t.kpi[i]);
+  ['th_mkt','th_cur','th_conv','th_land','th_srch'].forEach((id,i)=>document.getElementById(id).textContent=t.th[i]);
+  ['h_dec','h_cur','h_scr','h_day','h_note'].forEach((id,i)=>document.getElementById(id).textContent=t.h[i]);
+  ['q1','a1','q2','a2','q3','a3'].forEach((id,i)=>document.getElementById(id).textContent=t.q[i]);
+  [...colorTheme.options].forEach(o=>{ if(t.themes[o.value]) o.textContent=t.themes[o.value]; });
+  analyze(false); renderHistory(); simTx();
+}
+
+catalogSel.onchange=()=>{ if(!catalogSel.value)return; const [q,egp]=catalogSel.value.split('|'); decA.value=q; priceA.value=Math.round(Number(egp)*getRate(currency.value||'EGP')); whatIfRange.value=0; analyze(false); };
+dutyPct.oninput=()=>analyze(false);
+searchImgBtn.onclick=()=>window.open(`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(decA.value||'product')}`,'_blank','noopener');
+speakSecBtn.onclick=()=>{ if(!('speechSynthesis'in window))return; const u=new SpeechSynthesisUtterance(secLangPreview.textContent); u.lang=(I18N[lang]||I18N.ar).tts; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); };
+copySecBtn.onclick=()=>{ navigator.clipboard?.writeText(secLangPreview.textContent); statusMsg.textContent=(I18N[lang]||I18N.ar).copied; };
+juryBtn.onclick=()=>{ document.body.classList.toggle('jury-mode'); saveState(); };
+document.querySelectorAll('[data-preset]').forEach(btn=>btn.onclick=()=>{ const k=btn.dataset.preset; if(k==='console'){decA.value='PlayStation';priceA.value=1500;needA.value=3;freqA.value=3;} if(k==='study'){decA.value='Laptop Study';priceA.value=18000;needA.value=5;freqA.value=5;altA.value=2;commitA.value=2;} if(k==='sub'){decA.value='Dev Tools';priceA.value=600;needA.value=4;freqA.value=4;} whatIfRange.value=0; analyze(false); });
+themeBtn.onclick=()=>{ document.body.classList.toggle('light'); saveState(); renderChart(Number(priceA.value)||0,Number(priceB.value)||0,currency.value||'EGP'); };
+colorTheme.onchange=()=>{ applyPalette(colorTheme.value); saveState(); };
+primaryLang.onchange=()=>{ lang=primaryLang.value; applyLangs(); };
+whatIfRange.oninput=()=>analyze(false); currency.onchange=()=>analyze(false); rail.onchange=simTx;
+['needA','freqA','altA','commitA','planDays'].forEach(id=>document.getElementById(id).onchange=()=>analyze(false));
+saveProfBtn.onclick=()=>{ localStorage.setItem(KEY_PROF,JSON.stringify({name:profName.value.trim(),group:profGroup.value,goal:profGoal.value.trim()})); loadProfile(); };
+clearProfBtn.onclick=()=>{ localStorage.removeItem(KEY_PROF); profName.value=''; profGoal.value=''; profStatus.textContent=''; };
+printBtn.onclick=()=>window.print(); analyzeBtn.onclick=()=>analyze(true); simTxBtn.onclick=simTx;
+['cWait','cFree','cStudy','cExit','p1','p2','p3'].forEach(id=>document.getElementById(id).onchange=()=>analyze(false));
+copySnapBtn.onclick=()=>{ navigator.clipboard?.writeText(`${resultBox.textContent}\n${aiCoachBox.textContent}`); statusMsg.textContent=(I18N[lang]||I18N.ar).copied; };
+expJsonBtn.onclick=()=>{ const b=new Blob([JSON.stringify(getHistory(),null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='impact-mirror-history.json'; a.click(); };
+expCsvBtn.onclick=()=>{ const rows=[['decision','currency','score','days','note'],...getHistory().map(r=>[r.dec,r.code,r.score,r.days,r.note||''])]; const b=new Blob([rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='impact-mirror-history.csv'; a.click(); };
+impBtn.onclick=()=>fileInput.click();
+fileInput.onchange=e=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!Array.isArray(d))throw 0; saveHistory(d); renderHistory(); statusMsg.textContent=(I18N[lang]||I18N.ar).imported; }catch{ statusMsg.textContent=(I18N[lang]||I18N.ar).invalid; } }; r.readAsText(f); };
+clearBtn.onclick=()=>{ localStorage.removeItem(KEY_HIST); renderHistory(); statusMsg.textContent=(I18N[lang]||I18N.ar).cleared; };
+
+initCurrencies(); loadProfile(); loadState(); applyLangs();
+</script>
+</body>
+</html>
